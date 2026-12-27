@@ -403,6 +403,20 @@ await test("Verdiento website: name, overview, questions and the app under its n
   await p.click("#faq details:nth-child(3) summary"); await wait(700); assert.deepEqual(await p.eval(() => [...document.querySelectorAll("#faq details")].map((d) => d.open)), [false, false, true, false, false]);
 });
 
+for (const lang of ["de", "en"]) await test(`Verdiento website: at every width the ring stays off the text and nothing sticks out (${lang})`, { path: "/verdiento/about/", lang, width: 320, height: 820, calm: true }, async (p) => {
+  await p.until((l) => document.documentElement.lang === l && document.querySelectorAll("#figs tbody tr").length === 5, 15000, lang); const bad = [];
+  for (const width of [320, 390, 460, 520, 600, 650, 700, 760, 761, 820, 900, 901, 960, 1040, 1120, 1121, 1366]) {
+    await p.call("Emulation.setDeviceMetricsOverride", { width, height: 820, deviceScaleFactor: 1, mobile: false }); await wait(120);
+    const [gap, over] = await p.eval(() => { // from the ring's edge to the nearest line of text
+      const box = document.querySelector("#stage").getBoundingClientRect(), c = getComputedStyle(document.querySelector("#stage"), "::before"), r = parseFloat(c.width) / 2, x = box.left + parseFloat(c.left) + r, y = box.top + parseFloat(c.top) + parseFloat(c.marginTop) + r;
+      const lines = [...document.querySelectorAll(".hero h1, .hero .lead")].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+      return [Math.min(...lines.map((q) => Math.hypot(Math.max(q.left - x, 0, x - q.right), Math.max(q.top - y, 0, y - q.bottom)) - r)), document.documentElement.scrollWidth - innerWidth];
+    });
+    if (!(gap >= 8) || over > 0) bad.push({ width, gap: Math.round(gap), over });
+  }
+  assert.deepEqual(bad, []);
+});
+
 for (const [lang, width, height] of [["en", 1280, 800], ["de", 390, 844], ["de", 320, 640]]) await test(`Verdiento website chat: answers, calculates and guides (${lang}, ${width} px)`, { path: "/verdiento/about/", lang, width, height, calm: true }, async (p) => {
   const de = lang === "de", ask = async (q) => { await p.eval((q) => { document.querySelector(".chat-form input").value = q; document.querySelector(".chat-send").click(); }, q); await wait(350); return p.eval(() => [...document.querySelectorAll(".chat-log .me")].pop().innerText); };
   await p.until(() => document.querySelectorAll("#figs tbody tr").length === 5, 15000);

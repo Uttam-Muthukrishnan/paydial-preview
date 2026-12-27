@@ -13,6 +13,10 @@ Notable changes to Verdiento (and, before the split, Punchcard). Dates are UTC.
 - Midijob: the care insurance surcharge for people without children is taken from the total base (about 2 € a month more than before), and every part of a contribution is rounded on its own
 - The midijob rule is cited correctly: § 20 (2a) SGB IV
 
+### Website at in-between window sizes
+- The gold ring no longer covers the end of the introduction in windows between about 480 and 760 pixels wide
+- In German, windows between about 900 and 1,000 pixels no longer scroll sideways
+
 ### All in one: payments, planning, taxes
 - Account balance that counts along with every payment, pay and regular payment. Statement files make it exact again
 - Payments as they happen: the iPhone app takes them from Apple Pay and from the bank's own notifications through Shortcuts and says at once what's left. Refunds find their purchase. Nothing is counted twice (docs/PAYMENTS.md)

@@ -404,7 +404,7 @@ await test("Verdiento website: name, overview, questions and the app under its n
 });
 
 for (const lang of ["de", "en"]) await test(`Verdiento website: at every width the ring stays off the text and nothing sticks out (${lang})`, { path: "/verdiento/about/", lang, width: 320, height: 820, calm: true }, async (p) => {
-  await p.until((l) => document.documentElement.lang === l && document.querySelectorAll("#figs tbody tr").length === 5, 15000, lang); const bad = [];
+  await p.until((l) => document.documentElement?.lang === l && document.querySelectorAll("#figs tbody tr").length === 5, 15000, lang); const bad = [];
   for (const width of [320, 390, 460, 520, 600, 650, 700, 760, 761, 820, 900, 901, 960, 1040, 1120, 1121, 1366]) {
     await p.call("Emulation.setDeviceMetricsOverride", { width, height: 820, deviceScaleFactor: 1, mobile: false }); await wait(120);
     const [gap, over] = await p.eval(() => { // from the ring's edge to the nearest line of text
